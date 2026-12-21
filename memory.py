@@ -15,6 +15,7 @@ def read(address):
         return ram[address]
 
 
+
 # write(0, 255)
 # write(4095, 255)
 # write(4096, 1)
