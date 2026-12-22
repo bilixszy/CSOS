@@ -1,3 +1,5 @@
+from turtledemo.sorting_animate import instructions1
+
 import memory
 
 
@@ -31,9 +33,29 @@ def decode():
     else:
         print("解码错误")
 
+def execute(instruction):
+    global ACC, PC, running
+    if instruction == "NOP":
+        pass
+    elif instruction == "LDI":
+        ACC=memory.read(PC)
+        PC+=1
+    elif instruction == "HLT":
+        running=False
+
 PC  = 0
 MAR = 0
 MDR = 123
 IR  = 123
+ACC = 0
+running = True
 
-memory.write(0, 123)
+memory.write(0, 0x01)  # LDI
+memory.write(1, 100)   # 数据
+memory.write(2, 0xFF)  # HLT
+
+
+while running == True:
+    fetch()
+    instruction =decode()
+    execute(instruction)
