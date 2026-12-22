@@ -50,6 +50,13 @@ def execute(instruction):
         ACC = result % 256
         ZF = int(ACC == 0)
         PC += 1
+    elif instruction == "SUB":
+        address = memory.read(PC)
+        result = ACC - memory.read(address)
+        CF = int(result<0)
+        ACC = result % 256
+        ZF = int(ACC == 0)
+        PC += 1
     elif instruction == "LDI":
         ACC=memory.read(PC)
         PC+=1
@@ -67,14 +74,14 @@ running = True
 
 
 memory.write(0, 0x01)  # LDI
-memory.write(1, 250)
+memory.write(1, 5)
 
-memory.write(2, 0x04)  # ADD
+memory.write(2, 0x05)  # SUB
 memory.write(3, 50)
 
 memory.write(4, 0xFF)  # HLT
 
-memory.write(50, 10)   # 数据
+memory.write(50, 10)
 
 
 while running == True:
