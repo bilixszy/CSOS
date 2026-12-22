@@ -32,7 +32,7 @@ def decode():
         print("解码错误")
 
 def execute(instruction):
-    global ACC, PC, running
+    global ACC, PC, running, ZF,CF
     if instruction == "NOP":
         pass
     elif instruction == "LOAD":
@@ -42,6 +42,13 @@ def execute(instruction):
     elif instruction == "STORE":
         address = memory.read(PC)
         memory.write(address, ACC)
+        PC += 1
+    elif instruction == "ADD":
+        address = memory.read(PC)
+        result = memory.read(address) + ACC
+        CF = int(result > 255)
+        ACC = result % 256
+        ZF = int(ACC == 0)
         PC += 1
     elif instruction == "LDI":
         ACC=memory.read(PC)
@@ -54,21 +61,21 @@ MAR = 0
 MDR = 123
 IR  = 123
 ACC = 0
+ZF = 0  # 零标志位
+CF = 0  # 进位标志位
 running = True
 
-memory.write(0, 0x01)  # LDI
-memory.write(1, 100)
 
-memory.write(2, 0x03)  # STORE
+memory.write(0, 0x01)  # LDI
+memory.write(1, 250)
+
+memory.write(2, 0x04)  # ADD
 memory.write(3, 50)
 
-memory.write(4, 0x01)  # LDI
-memory.write(5, 0)
+memory.write(4, 0xFF)  # HLT
 
-memory.write(6, 0x02)  # LOAD
-memory.write(7, 50)
+memory.write(50, 10)   # 数据
 
-memory.write(8, 0xFF)  # HLT
 
 while running == True:
     fetch()
