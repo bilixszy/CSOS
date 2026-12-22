@@ -1,5 +1,3 @@
-from turtledemo.sorting_animate import instructions1
-
 import memory
 
 
@@ -17,19 +15,19 @@ def decode():
     if IR == 0x00:
         return "NOP"
     elif IR == 0x01:
-        return "LDI"
+        return "LDI"#立即数加载
     elif IR == 0x02:
-        return "LOAD"
+        return "LOAD"#读取
     elif IR == 0x03:
-        return "STORE"
+        return "STORE"#写入
     elif IR == 0x04:
-        return "ADD"
+        return "ADD"#加
     elif IR == 0x05:
-        return "SUB"
+        return "SUB"#减
     elif IR == 0x06:
-        return "JMP"
+        return "JMP"#跳转
     elif IR == 0xFF:
-        return "HLT"
+        return "HLT"#停机
     else:
         print("解码错误")
 
@@ -37,6 +35,14 @@ def execute(instruction):
     global ACC, PC, running
     if instruction == "NOP":
         pass
+    elif instruction == "LOAD":
+        address = memory.read(PC)
+        ACC = memory.read(address)
+        PC += 1
+    elif instruction == "STORE":
+        address = memory.read(PC)
+        memory.write(address, ACC)
+        PC += 1
     elif instruction == "LDI":
         ACC=memory.read(PC)
         PC+=1
@@ -51,9 +57,18 @@ ACC = 0
 running = True
 
 memory.write(0, 0x01)  # LDI
-memory.write(1, 100)   # 数据
-memory.write(2, 0xFF)  # HLT
+memory.write(1, 100)
 
+memory.write(2, 0x03)  # STORE
+memory.write(3, 50)
+
+memory.write(4, 0x01)  # LDI
+memory.write(5, 0)
+
+memory.write(6, 0x02)  # LOAD
+memory.write(7, 50)
+
+memory.write(8, 0xFF)  # HLT
 
 while running == True:
     fetch()
