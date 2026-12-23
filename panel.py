@@ -1,5 +1,6 @@
 import tkinter as tk
 import cpu
+import memory
 
 root = tk.Tk()
 root.title("CSOS-8 Control Panel")
@@ -37,9 +38,35 @@ def update_lights():
 
 
 
-cpu.ACC = 100
 update_lights()
+def step_cpu():
+    cpu.step()
+    update_lights()
 
+step_button = tk.Button(
+    root,
+    text="STEP",
+    font=("Consolas", 14),
+    bg="#555555",
+    fg="white",
+    width=10,
+    command=step_cpu
+)
+
+step_button.pack()
+
+memory.write(0, 0x01)  # LDI
+memory.write(1, 170)
+
+memory.write(2, 0x01)  # LDI
+memory.write(3, 85)
+
+memory.write(4, 0x01)  # LDI
+memory.write(5, 255)
+
+memory.write(6, 0xFF)  # HLT
+
+update_lights()
 
 root.mainloop()
 
