@@ -57,6 +57,9 @@ def execute(instruction):
         ACC = result % 256
         ZF = int(ACC == 0)
         PC += 1
+    elif instruction == "JMP":
+        address = memory.read(PC)
+        PC = address
     elif instruction == "LDI":
         ACC=memory.read(PC)
         PC+=1
@@ -73,15 +76,9 @@ CF = 0  # 进位标志位
 running = True
 
 
-memory.write(0, 0x01)  # LDI
-memory.write(1, 5)
+memory.write(0, 0x06)  # JMP
+memory.write(1, 0)     # 跳转到地址0
 
-memory.write(2, 0x05)  # SUB
-memory.write(3, 50)
-
-memory.write(4, 0xFF)  # HLT
-
-memory.write(50, 10)
 
 
 while running == True:
