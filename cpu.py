@@ -76,12 +76,12 @@ CF = 0  # 进位标志位
 running = True
 
 
-memory.write(0, 0x06)  # JMP
-memory.write(1, 0)     # 跳转到地址0
 
 
+def step():
+    if running:
+        fetch()
+        instruction =decode()
+        execute(instruction)
 
-while running == True:
-    fetch()
-    instruction =decode()
-    execute(instruction)
+
