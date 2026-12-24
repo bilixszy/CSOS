@@ -10,35 +10,33 @@ root.configure(bg="#252525")
 canvas = tk.Canvas(root, width=760, height=400,
                    bg="#252525", highlightthickness=0)
 canvas.pack()
-acc_lights = []
+def create_lights(name, bits, y):
+    lights = []
 
-for i in range(8):
-    x = 100 + i * 60
-    light = canvas.create_oval(
-        x, 50, x + 30, 80,
-        fill="#493622",
-        outline="#111111",
-        width=3
+    canvas.create_text(
+        50, y + 15,
+        text=name,
+        fill="white",
+        font=("Consolas", 16)
     )
-    acc_lights.append(light)
 
-canvas.create_text(50, 65, text="ACC",
-                   fill="white", font=("Consolas", 16))
+    for i in range(bits):
+        x = 100 + i * 50
+        light = canvas.create_oval(
+            x, y, x + 30, y + 30,
+            fill="#493622",
+            outline="#111111",
+            width=3
+        )
+        lights.append(light)
 
-def update_lights():
-    for i in range(8):
-        bit = (cpu.ACC >> (7 - i)) & 1
+    return lights
+acc_lights = create_lights("ACC", 8, 30)
+ir_lights = create_lights("IR", 8, 100)
+mdr_lights = create_lights("MDR", 8, 170)
+pc_lights = create_lights("PC", 12, 240)
+mar_lights = create_lights("MAR", 12, 310)
 
-        if bit == 1:
-            color = "#ff9900"
-        else:
-            color = "#493622"
-
-        canvas.itemconfig(acc_lights[i], fill=color)
-
-
-
-update_lights()
 def step_cpu():
     cpu.step()
     update_lights()
@@ -55,18 +53,25 @@ step_button = tk.Button(
 
 step_button.pack()
 
-memory.write(0, 0x01)  # LDI
-memory.write(1, 170)
+def set_lights(lights, value):
+    bits = len(lights)
 
-memory.write(2, 0x01)  # LDI
-memory.write(3, 85)
+    for i in range(bits):
+        bit = (value >> (bits - 1 - i)) & 1
 
-memory.write(4, 0x01)  # LDI
-memory.write(5, 255)
+        if bit == 1:
+            color = "#ff9900"
+        else:
+            color = "#493622"
 
-memory.write(6, 0xFF)  # HLT
+        canvas.itemconfig(lights[i], fill=color)
 
-update_lights()
+def update_lights():
+    set_lights(acc_lights, cpu.ACC)
+    set_lights(ir_lights, cpu.IR)
+    set_lights(mdr_lights, cpu.MDR)
+    set_lights(pc_lights, cpu.PC)
+    set_lights(mar_lights, cpu.MAR)
 
 root.mainloop()
 
